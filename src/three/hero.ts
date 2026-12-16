@@ -127,6 +127,13 @@ export function initHero(canvas: HTMLCanvasElement): void {
   }
 
   let baseY = 0; // resting height, before pointer parallax
+  const header = document.querySelector<HTMLElement>('.top');
+  const copy = canvas.parentElement?.querySelector<HTMLElement>('.hero-copy');
+  /** The world point under a screen position (-1..1), on the plane the ring is centred in. */
+  function onRingPlane(x: number, y: number): Vector3 {
+    const ray = new Vector3(x, y, 0.5).unproject(camera).sub(camera.position);
+    return ray.multiplyScalar(-camera.position.z / ray.z).add(camera.position);
+  }
   function resize(): void {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
@@ -137,11 +144,24 @@ export function initHero(canvas: HTMLCanvasElement): void {
     // the ring stays above the copy so no packet crosses the headline
     const wide = w / h > 1.1;
     baseY = wide ? 2.1 : 2.4; // ring sits above the headline
+    let scale = 0.72;
+    if (!wide && header && copy) {
+      // narrow screens: measure the gap between the top bar and the name, and fit the ring inside it
+      camera.updateMatrixWorld();
+      const gap = copy.offsetTop - header.offsetHeight;
+      const middle = header.offsetHeight + gap / 2;
+      baseY = onRingPlane(0, 1 - (2 * middle) / h).y;
+      const halfWidth = onRingPlane(1, 1 - (2 * middle) / h).x;
+      const halfGap = (onRingPlane(0, 1 - (2 * header.offsetHeight) / h).y - baseY);
+      scale = Math.min((0.86 * halfWidth) / (R + 0.35), halfGap / 1.3);
+    }
     rig.position.set(wide ? 2.6 : 0, baseY, 0);
-    rig.scale.setScalar(wide ? 0.72 : 0.45);
+    rig.scale.setScalar(scale);
     draw();
   }
-  new ResizeObserver(resize).observe(canvas);
+  const observer = new ResizeObserver(resize);
+  observer.observe(canvas);
+  if (copy) observer.observe(copy); // web fonts move the name after first layout
 
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     travelled = 1.2; // a frame with a duplicate mid-fade
