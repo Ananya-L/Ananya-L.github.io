@@ -1,0 +1,22 @@
+:root {
+  --black: #07080c;
+  --ink: #0a0b0f;
+  --panel: #11141b;
+  --text: #f4f4f2;
+  --white: #ffffff;
+  --dim: #9a9ca3;
+  --blue: #84afe5;
+  --blue-bright: #8fbaf0;
+  --blue-light: #a3c4f1;
+  --blue-mid: #4f88d8;
+  --blue-deep: #2f66b8;
+  --line: rgb(255 255 255 / 0.12);
+  --cat-1: #f2b544; /* Languages */
+  --cat-2: #2f66b8; /* Systems & DB */
+  --cat-3: #e8735a; /* AI & Infra */
+  --serif: 'Newsreader Variable', Georgia, serif;
+  --sans: 'Inter Tight Variable', system-ui, sans-serif;
+  --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --gutter: clamp(20px, 5vw, 80px);
+}
